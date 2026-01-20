@@ -29,11 +29,11 @@ A multi-layer system for machine-verified mathematical problem solving.
 
 ```bash
 # Symbolic computation
-uv run python scripts/sympy_compute.py solve "x**2 - 4 = 0"
+ccuv python scripts/sympy_compute.py solve "x**2 - 4 = 0"
 
 # Matrix operations
-uv run python scripts/sympy_compute.py eigenvalues "[[1,2],[3,4]]"
-uv run python scripts/sympy_compute.py eigenvectors "[[2,0],[0,3]]"
+ccuv python scripts/sympy_compute.py eigenvalues "[[1,2],[3,4]]"
+ccuv python scripts/sympy_compute.py eigenvectors "[[2,0],[0,3]]"
 
 # Formal verification (Lean 4)
 lake build  # Compiler-in-the-loop
@@ -72,7 +72,7 @@ Each domain skill contains:
 
 Agents can query past reasoning:
 - Handoffs: `thoughts/shared/handoffs/`
-- Braintrust: `uv run python scripts/braintrust_analyze.py --session-id <id>`
+- Braintrust: `ccuv python scripts/braintrust_analyze.py --session-id <id>`
 
 ## Related Skills
 

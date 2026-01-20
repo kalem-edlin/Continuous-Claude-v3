@@ -79,7 +79,7 @@ Analyze the plan content to determine type:
 ### For Feature Plans
 ```bash
 # Check NIA for best practices
-uv run python scripts/nia_docs.py search universal "<pattern>"
+ccuv python scripts/mcp/nia_docs.py search universal "<pattern>"
 
 # Search for similar patterns
 rg "similar_pattern" src/

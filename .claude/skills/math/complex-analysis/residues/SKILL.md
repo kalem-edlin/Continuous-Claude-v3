@@ -43,22 +43,22 @@ Use this skill when working on residues problems in complex analysis.
 
 ### Sympy_Residue
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py residue "1/((z-1)*(z-2))" --var z --at 1
+ccuv python scripts/sympy_compute.py residue "1/((z-1*(z-2))" --var z --at 1
 ```
 
 ### Sympy_Limit
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "(z - z0)*f(z)" --var z --at z0
+ccuv python scripts/sympy_compute.py limit "(z - z0*f(z)" --var z --at z0
 ```
 
 ### Sympy_Laurent
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py series "exp(1/z)" --var z --at 0
+ccuv python scripts/sympy_compute.py series "exp(1/z" --var z --at 0
 ```
 
 ### Z3_Pole_Inside
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "abs(z0) < R"
+ccuv python scripts/z3_solve.py prove "abs(z0 < R"
 ```
 
 ## Key Techniques

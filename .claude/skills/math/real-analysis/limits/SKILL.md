@@ -35,17 +35,17 @@ Use this skill when working on limits problems in real analysis.
 
 ### Sympy_Limit
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "sin(x)/x" --var x --at 0
+ccuv python scripts/sympy_compute.py limit "sin(x/x" --var x --at 0
 ```
 
 ### Sympy_Diff
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py diff "x**2" --var x
+ccuv python scripts/sympy_compute.py diff "x**2" --var x
 ```
 
 ### Z3_Prove
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "limit_bound" --vars x
+ccuv python scripts/z3_solve.py prove "limit_bound" --vars x
 ```
 
 ## Cognitive Tools Reference

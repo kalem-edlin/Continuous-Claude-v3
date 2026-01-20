@@ -48,7 +48,7 @@ mode in {--last-session, --sessions N, --agent-stats, --skill-stats, --detect-lo
 
 ### Command Reference
 ```bash
-uv run python -m runtime.harness scripts/braintrust_analyze.py [OPTIONS]
+ccuv python scripts/braintrust_analyze.py [OPTIONS]
 ```
 
 ## beta (Termination)

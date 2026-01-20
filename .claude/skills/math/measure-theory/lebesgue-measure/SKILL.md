@@ -35,17 +35,17 @@ Use this skill when working on lebesgue-measure problems in measure theory.
 
 ### Sympy_Outer_Measure
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py sum "length(I_n)" --var n --from 1 --to oo
+ccuv python scripts/sympy_compute.py sum "length(I_n" --var n --from 1 --to oo
 ```
 
 ### Z3_Caratheodory
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "mu(A) == mu(A & E) + mu(A & E_complement)"
+ccuv python scripts/z3_solve.py prove "mu(A == mu(A & E) + mu(A & E_complement)"
 ```
 
 ### Sympy_Borel_Sets
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "open_set_countable_union"
+ccuv python scripts/sympy_compute.py simplify "open_set_countable_union"
 ```
 
 ## Key Techniques

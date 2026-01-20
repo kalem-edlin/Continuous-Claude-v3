@@ -57,7 +57,7 @@ uv run python -c "from scipy.stats import entropy; p = [0.5, 0.5]; q = [0.9, 0.1
 
 ### Sympy_Entropy
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "-p*log(p, 2) - (1-p)*log(1-p, 2)"
+ccuv python scripts/sympy_compute.py simplify "-p*log(p, 2 - (1-p)*log(1-p, 2)"
 ```
 
 ## Key Techniques

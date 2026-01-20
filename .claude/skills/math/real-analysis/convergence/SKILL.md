@@ -35,17 +35,17 @@ Use this skill when working on convergence problems in real analysis.
 
 ### Sympy_Limit
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "a_n" --var n --at oo
+ccuv python scripts/sympy_compute.py limit "a_n" --var n --at oo
 ```
 
 ### Sympy_Sum
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py sum "1/n**2" --var n --from 1 --to oo
+ccuv python scripts/sympy_compute.py sum "1/n**2" --var n --from 1 --to oo
 ```
 
 ### Z3_Prove
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "series_bounded"
+ccuv python scripts/z3_solve.py prove "series_bounded"
 ```
 
 ## Cognitive Tools Reference

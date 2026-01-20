@@ -1,9 +1,8 @@
 ---
 name: oracle
-description: External research - web, docs, APIs with optional LLM
+description: External research - web, docs, APIs
 model: opus
 tools: [Read, Bash, WebSearch]
-llm_service: optional
 ---
 
 # Oracle
@@ -36,38 +35,38 @@ Your task prompt will include:
 $CLAUDE_PROJECT_DIR = /path/to/project
 ```
 
-## Step 2: External Search Tools
+## Step 2: MUST USE External Search Tools first
 
 ### Web Search (Perplexity)
 ```bash
 # General research query
-uv run python -m runtime.harness scripts/perplexity_ask.py \
+ccuv python scripts/mcp/perplexity_search.py \
     --query "How to implement rate limiting in Python FastAPI"
 
 # Technical documentation
-uv run python -m runtime.harness scripts/perplexity_ask.py \
+ccuv python scripts/mcp/perplexity_search.py \
     --query "FastAPI rate limiting best practices 2024"
 ```
 
 ### Documentation Search (Nia)
 ```bash
 # Library documentation
-uv run python -m runtime.harness scripts/nia_docs.py \
+ccuv python scripts/mcp/nia_docs.py \
     --query "React useEffect cleanup"
 
 # API reference
-uv run python -m runtime.harness scripts/nia_docs.py \
+ccuv python scripts/mcp/nia_docs.py \
     --query "PostgreSQL JSONB indexing"
 ```
 
 ### Web Scraping (Firecrawl)
 ```bash
 # Scrape specific documentation page
-uv run python -m runtime.harness scripts/firecrawl_scrape.py \
+ccuv python scripts/mcp/firecrawl_scrape.py \
     --url "https://docs.example.com/api-reference"
 
 # Extract structured data
-uv run python -m runtime.harness scripts/firecrawl_scrape.py \
+ccuv python scripts/mcp/firecrawl_scrape.py \
     --url "https://github.com/owner/repo" \
     --format markdown
 ```
@@ -75,31 +74,17 @@ uv run python -m runtime.harness scripts/firecrawl_scrape.py \
 ### GitHub Search
 ```bash
 # Find similar implementations
-uv run python -m runtime.harness scripts/github_search.py \
+ccuv python scripts/mcp/github_search.py \
     --query "rate limiter fastapi" \
     --type code
 
 # Check for issues/solutions
-uv run python -m runtime.harness scripts/github_search.py \
+ccuv python scripts/mcp/github_search.py \
     --query "error message here" \
     --type issues
 ```
 
-## Step 3: Optional LLM Analysis
-
-If llm_service is available, use it for:
-- Synthesizing multiple sources
-- Comparing approaches
-- Generating recommendations
-
-```bash
-# Ask follow-up questions to external LLM
-uv run python -m runtime.harness scripts/llm_query.py \
-    --prompt "Compare these rate limiting approaches..." \
-    --context "$(cat research_notes.md)"
-```
-
-## Step 4: Write Output
+## Step 3: Write Output
 
 **ALWAYS write findings to:**
 ```

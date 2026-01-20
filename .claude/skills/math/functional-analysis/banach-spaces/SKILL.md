@@ -42,22 +42,22 @@ Use this skill when working on banach-spaces problems in functional analysis.
 
 ### Z3_Completeness
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "cauchy_sequence implies convergent"
+ccuv python scripts/z3_solve.py prove "cauchy_sequence implies convergent"
 ```
 
 ### Z3_Open_Mapping
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "T_surjective_bounded implies T_open"
+ccuv python scripts/z3_solve.py prove "T_surjective_bounded implies T_open"
 ```
 
 ### Z3_Closed_Graph
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "graph_closed implies T_bounded"
+ccuv python scripts/z3_solve.py prove "graph_closed implies T_bounded"
 ```
 
 ### Sympy_Norm
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "norm(alpha*x + beta*y)"
+ccuv python scripts/sympy_compute.py simplify "norm(alpha*x + beta*y"
 ```
 
 ## Key Techniques

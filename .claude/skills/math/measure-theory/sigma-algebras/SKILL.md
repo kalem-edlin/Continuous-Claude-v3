@@ -38,17 +38,17 @@ Use this skill when working on sigma-algebras problems in measure theory.
 
 ### Z3_Sigma_Axioms
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "X_in_F and closed_under_complement and closed_under_countable_union"
+ccuv python scripts/z3_solve.py prove "X_in_F and closed_under_complement and closed_under_countable_union"
 ```
 
 ### Z3_Dynkin_Pi_Lambda
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "pi_system_subset_lambda implies sigma_equal"
+ccuv python scripts/z3_solve.py prove "pi_system_subset_lambda implies sigma_equal"
 ```
 
 ### Sympy_Preimage
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "f_inv(A_union_B) == f_inv(A) | f_inv(B)"
+ccuv python scripts/sympy_compute.py simplify "f_inv(A_union_B == f_inv(A) | f_inv(B)"
 ```
 
 ## Key Techniques

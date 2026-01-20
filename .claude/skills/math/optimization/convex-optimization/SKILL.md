@@ -58,7 +58,7 @@ uv run python -c "from scipy.optimize import minimize; res = minimize(lambda x: 
 
 ### Z3_Kkt
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "kkt_conditions"
+ccuv python scripts/z3_solve.py prove "kkt_conditions"
 ```
 
 ## Key Techniques

@@ -56,7 +56,7 @@ uv run python -c "from scipy.optimize import newton; root = newton(lambda x: x**
 
 ### Sympy_Solve
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py solve "x**3 - x - 1" --var x
+ccuv python scripts/sympy_compute.py solve "x**3 - x - 1" --var x
 ```
 
 ## Key Techniques

@@ -1,13 +1,41 @@
 // src/file-claims.ts
-import { readFileSync as readFileSync2 } from "fs";
+import { readFileSync as readFileSync3 } from "fs";
 
 // src/shared/db-utils-pg.ts
 import { spawnSync } from "child_process";
 
 // src/shared/opc-path.ts
-import { existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join } from "path";
+var globalEnvLoaded = false;
+function loadGlobalEnv() {
+  if (globalEnvLoaded) return;
+  globalEnvLoaded = true;
+  const homeDir = process.env.HOME || process.env.USERPROFILE || "";
+  if (!homeDir) return;
+  const envPath = join(homeDir, ".claude", ".env");
+  if (!existsSync(envPath)) return;
+  try {
+    const content = readFileSync(envPath, "utf-8");
+    for (const line of content.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIndex = trimmed.indexOf("=");
+      if (eqIndex === -1) continue;
+      const key = trimmed.substring(0, eqIndex).trim();
+      let value = trimmed.substring(eqIndex + 1).trim();
+      if (value.startsWith('"') && value.endsWith('"') || value.startsWith("'") && value.endsWith("'")) {
+        value = value.slice(1, -1);
+      }
+      if (!process.env[key]) {
+        process.env[key] = value;
+      }
+    }
+  } catch {
+  }
+}
 function getOpcDir() {
+  loadGlobalEnv();
   const envOpcDir = process.env.CLAUDE_OPC_DIR;
   if (envOpcDir && existsSync(envOpcDir)) {
     return envOpcDir;
@@ -163,7 +191,7 @@ asyncio.run(main())
 }
 
 // src/shared/session-id.ts
-import { mkdirSync, readFileSync, writeFileSync } from "fs";
+import { mkdirSync, readFileSync as readFileSync2, writeFileSync } from "fs";
 import { join as join2 } from "path";
 var SESSION_ID_FILENAME = ".coordination-session-id";
 function getSessionIdFile(options = {}) {
@@ -186,7 +214,7 @@ function generateSessionId() {
 function readSessionId() {
   try {
     const sessionFile = getSessionIdFile();
-    const id = readFileSync(sessionFile, "utf-8").trim();
+    const id = readFileSync2(sessionFile, "utf-8").trim();
     return id || null;
   } catch {
     return null;
@@ -213,7 +241,7 @@ function getProject() {
 function main() {
   let input;
   try {
-    const stdinContent = readFileSync2(0, "utf-8");
+    const stdinContent = readFileSync3(0, "utf-8");
     input = JSON.parse(stdinContent);
   } catch {
     console.log(JSON.stringify({ result: "continue" }));

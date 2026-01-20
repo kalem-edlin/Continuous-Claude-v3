@@ -48,7 +48,7 @@ Identify all technical decisions from the plan:
 Query the Artifact Index for relevant past work:
 
 ```bash
-uv run python scripts/braintrust_analyze.py --rag-judge --plan-file <plan-path>
+ccuv python scripts/braintrust_analyze.py --rag-judge --plan-file <plan-path>
 ```
 
 Note: If the script doesn't exist or fails, skip this step and note it in your handoff.

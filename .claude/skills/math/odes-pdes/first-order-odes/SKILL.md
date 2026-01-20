@@ -52,12 +52,12 @@ uv run python -c "from scipy.integrate import solve_ivp; sol = solve_ivp(lambda 
 
 ### Sympy_Dsolve
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py dsolve "Derivative(y,x) + y" --ics "{y(0): 1}"
+ccuv python scripts/sympy_compute.py dsolve "Derivative(y,x + y" --ics "{y(0): 1}"
 ```
 
 ### Z3_Equilibrium
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py solve "f(y_star) == 0"
+ccuv python scripts/z3_solve.py solve "f(y_star == 0"
 ```
 
 ## Key Techniques

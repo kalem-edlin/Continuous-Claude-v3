@@ -42,22 +42,22 @@ Use this skill when working on operator-theory problems in functional analysis.
 
 ### Z3_Bounded_Operator
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "norm(Tx) <= M*norm(x)"
+ccuv python scripts/z3_solve.py prove "norm(Tx <= M*norm(x)"
 ```
 
 ### Sympy_Adjoint
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "<Tx, y> - <x, T_star_y>"
+ccuv python scripts/sympy_compute.py simplify "<Tx, y> - <x, T_star_y>"
 ```
 
 ### Z3_Spectral
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "self_adjoint implies real_spectrum"
+ccuv python scripts/z3_solve.py prove "self_adjoint implies real_spectrum"
 ```
 
 ### Sympy_Compact
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "norm(T - T_n)" --var n --at oo
+ccuv python scripts/sympy_compute.py limit "norm(T - T_n" --var n --at oo
 ```
 
 ## Key Techniques

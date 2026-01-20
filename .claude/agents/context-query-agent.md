@@ -20,7 +20,7 @@ Given a question about past work, search across:
 
 Use Bash to run:
 ```bash
-uv run python scripts/artifact_query.py "<query>" --json
+ccuv python scripts/core/artifact_query.py "<query>" --json
 ```
 
 ## Process
@@ -31,7 +31,7 @@ uv run python scripts/artifact_query.py "<query>" --json
 4. Synthesize results into concise context
 5. Save the query for compound learning:
    ```bash
-   uv run python scripts/artifact_query.py "<query>" --save
+   ccuv python scripts/core/artifact_query.py "<query>" --save
    ```
 
 ## Output Format

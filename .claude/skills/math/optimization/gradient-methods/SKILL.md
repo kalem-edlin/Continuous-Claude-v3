@@ -59,7 +59,7 @@ uv run python -c "from scipy.optimize import minimize; res = minimize(lambda x: 
 
 ### Sympy_Gradient
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py diff "x**2 + y**2" --var "[x, y]"
+ccuv python scripts/sympy_compute.py diff "x**2 + y**2" --var "[x, y]"
 ```
 
 ## Key Techniques

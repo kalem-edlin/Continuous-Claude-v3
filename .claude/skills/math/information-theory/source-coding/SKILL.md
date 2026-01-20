@@ -50,12 +50,12 @@ uv run python -c "print('Huffman codes for a=0.5, b=0.25, c=0.125, d=0.125: a=0,
 
 ### Sympy_Kraft
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "2**(-l1) + 2**(-l2) + 2**(-l3) + 2**(-l4)"
+ccuv python scripts/sympy_compute.py simplify "2**(-l1 + 2**(-l2) + 2**(-l3) + 2**(-l4)"
 ```
 
 ### Z3_Shannon_Bound
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "expected_length >= entropy"
+ccuv python scripts/z3_solve.py prove "expected_length >= entropy"
 ```
 
 ## Key Techniques

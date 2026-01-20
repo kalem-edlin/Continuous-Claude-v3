@@ -48,12 +48,12 @@ uv run python -c "from scipy.integrate import solve_ivp; sol = solve_ivp(lambda 
 
 ### Sympy_Charpoly
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py solve "r**2 + r + 1" --var r
+ccuv python scripts/sympy_compute.py solve "r**2 + r + 1" --var r
 ```
 
 ### Sympy_Dsolve_2Nd
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py dsolve "Derivative(y,x,2) + y"
+ccuv python scripts/sympy_compute.py dsolve "Derivative(y,x,2 + y"
 ```
 
 ## Key Techniques
