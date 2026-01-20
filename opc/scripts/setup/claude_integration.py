@@ -536,6 +536,12 @@ def install_opc_integration(
         if opc_settings_path.exists():
             shutil.copy2(opc_settings_path, target_settings_path)
 
+        # Copy mcp_config.json
+        opc_mcp_config_path = opc_source / "mcp_config.json"
+        target_mcp_config_path = target_dir / "mcp_config.json"
+        if opc_mcp_config_path.exists():
+            shutil.copy2(opc_mcp_config_path, target_mcp_config_path)
+
         # Copy scripts (core, math, tldr directories + root scripts)
         result["installed_scripts"] = _copy_scripts(opc_source, target_dir)
 
@@ -703,6 +709,100 @@ def find_latest_backup(claude_dir: Path) -> Path | None:
     parent = claude_dir.parent
     backups = sorted(parent.glob(".claude.backup.*"), reverse=True)
     return backups[0] if backups else None
+
+
+# MCP server env var requirements (server_name -> list of required env vars)
+# Servers not in this dict have no env requirements
+MCP_ENV_REQUIREMENTS = {
+    "github": ["GITHUB_PERSONAL_ACCESS_TOKEN"],
+    "firecrawl": ["FIRECRAWL_API_KEY"],
+    "morph": ["MORPH_API_KEY"],
+    "perplexity": ["PERPLEXITY_API_KEY"],
+    "nia": ["NIA_API_KEY"],
+}
+
+
+def enable_mcp_servers_from_env(
+    mcp_config_path: Path,
+    env_path: Path,
+) -> dict[str, Any]:
+    """Enable MCP servers based on available environment variables.
+
+    Servers are enabled if:
+    1. They have no env var requirements, OR
+    2. All their required env vars are present in the .env file
+
+    Args:
+        mcp_config_path: Path to mcp_config.json
+        env_path: Path to .env file containing API keys
+
+    Returns:
+        dict with keys: success, enabled_servers, error
+    """
+    result = {
+        "success": False,
+        "enabled_servers": [],
+        "already_enabled": [],
+        "missing_vars": {},
+        "error": None,
+    }
+
+    try:
+        if not mcp_config_path.exists():
+            result["error"] = f"mcp_config.json not found at {mcp_config_path}"
+            return result
+
+        # Parse env file to find available keys
+        available_vars: set[str] = set()
+        if env_path.exists():
+            env_content = env_path.read_text()
+            for line in env_content.splitlines():
+                line = line.strip()
+                if line and not line.startswith("#") and "=" in line:
+                    key = line.split("=", 1)[0].strip()
+                    value = line.split("=", 1)[1].strip().strip('"').strip("'")
+                    if value:  # Only count if value is non-empty
+                        available_vars.add(key)
+
+        # Load MCP config
+        mcp_config = json.loads(mcp_config_path.read_text())
+        servers = mcp_config.get("mcpServers", {})
+        modified = False
+
+        for server_name, server_config in servers.items():
+            # Check if already enabled
+            if not server_config.get("disabled", False):
+                result["already_enabled"].append(server_name)
+                continue
+
+            # Check env requirements
+            required_vars = MCP_ENV_REQUIREMENTS.get(server_name, [])
+
+            if not required_vars:
+                # No env vars required - enable it
+                server_config["disabled"] = False
+                result["enabled_servers"].append(server_name)
+                modified = True
+            else:
+                # Check if all required vars are present
+                missing = [v for v in required_vars if v not in available_vars]
+                if not missing:
+                    server_config["disabled"] = False
+                    result["enabled_servers"].append(server_name)
+                    modified = True
+                else:
+                    result["missing_vars"][server_name] = missing
+
+        # Write back if modified
+        if modified:
+            mcp_config_path.write_text(json.dumps(mcp_config, indent=2) + "\n")
+
+        result["success"] = True
+
+    except Exception as e:
+        result["error"] = str(e)
+
+    return result
 
 
 # Files to preserve during uninstall (user data accumulated since install)

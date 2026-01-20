@@ -354,6 +354,7 @@ OPC_DIR="${CLAUDE_OPC_DIR:-}"
 [[ -z "$OPC_DIR" && -f "$HOME/.claude/.env" ]] && \\
     OPC_DIR=$(grep "^CLAUDE_OPC_DIR=" "$HOME/.claude/.env" | cut -d= -f2 | tr -d '"')
 [[ -z "$OPC_DIR" || ! -d "$OPC_DIR" ]] && { echo "Error: CLAUDE_OPC_DIR not set" >&2; exit 1; }
+export CCUV_CALLER_CWD="$PWD"
 cd "$OPC_DIR" || exit 1
 export PYTHONPATH="$OPC_DIR:${PYTHONPATH:-}"
 [[ -f "$OPC_DIR/.env" ]] && set -a && source "$OPC_DIR/.env" && set +a
@@ -437,26 +438,136 @@ async def prompt_embedding_config() -> dict[str, str]:
     return config
 
 
+def parse_env_content(content: str) -> dict[str, str]:
+    """Parse .env file content into key-value dict.
+
+    Handles KEY=VALUE format, ignores comments and empty lines.
+    """
+    result = {}
+    for line in content.strip().split("\n"):
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if "=" in line:
+            key, _, value = line.partition("=")
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            result[key] = value
+    return result
+
+
+# Map env var names to our internal key names
+ENV_KEY_MAP = {
+    "ANTHROPIC_API_KEY": "anthropic",
+    "PERPLEXITY_API_KEY": "perplexity",
+    "NIA_API_KEY": "nia",
+    "BRAINTRUST_API_KEY": "braintrust",
+    "GITHUB_PERSONAL_ACCESS_TOKEN": "github",
+    "GITHUB_TOKEN": "github",
+    "MORPH_API_KEY": "morph",
+    "FIRECRAWL_API_KEY": "firecrawl",
+}
+
+
+def read_multiline_input() -> str:
+    """Read multiline input until empty line."""
+    lines = []
+    while True:
+        try:
+            line = input()
+            if not line:
+                break
+            lines.append(line)
+        except EOFError:
+            break
+    return "\n".join(lines)
+
+
 async def prompt_api_keys() -> dict[str, str]:
     """Prompt user for optional API keys.
+
+    Offers option to paste a full .env file, or enter keys individually.
 
     Returns:
         dict with keys: perplexity, nia, braintrust, github, morph, firecrawl
     """
     console.print("\n[bold]API Keys (optional)[/bold]")
-    console.print("Press Enter to skip any key you don't have.\n")
+    console.print("Options:")
+    console.print("  1. Enter path to .env file (e.g. ~/.env)")
+    console.print("  2. Paste .env content (press Enter twice when done)")
+    console.print("  3. Press Enter to skip to individual prompts\n")
 
+    first_input = Prompt.ask("Path, paste content, or Enter to skip", default="")
+
+    if first_input:
+        env_content = None
+
+        # Check if it's a file path
+        expanded_path = Path(first_input).expanduser()
+        if expanded_path.exists() and expanded_path.is_file():
+            try:
+                env_content = expanded_path.read_text()
+                console.print(f"  [dim]Reading from {expanded_path}...[/dim]")
+            except Exception as e:
+                console.print(f"  [yellow]Could not read file: {e}[/yellow]")
+
+        # Check if first line looks like env content (has =)
+        elif "=" in first_input:
+            console.print("  [dim]Paste remaining lines, press Enter twice when done:[/dim]")
+            remaining = read_multiline_input()
+            env_content = first_input + "\n" + remaining if remaining else first_input
+
+        if env_content:
+            parsed = parse_env_content(env_content)
+            keys = {
+                "anthropic": "",
+                "perplexity": "",
+                "nia": "",
+                "braintrust": "",
+                "github": "",
+                "morph": "",
+                "firecrawl": "",
+            }
+            found = []
+            for env_name, internal_name in ENV_KEY_MAP.items():
+                if env_name in parsed and parsed[env_name]:
+                    keys[internal_name] = parsed[env_name]
+                    found.append(env_name)
+            if found:
+                console.print(f"  [green]Extracted {len(found)} keys:[/green] {', '.join(found)}")
+                # Ask about tracing if Braintrust key was found
+                if keys.get("braintrust"):
+                    keys["braintrust_tracing"] = Confirm.ask(
+                        "Enable Braintrust tracing? (logs Claude Code sessions for analysis)",
+                        default=True
+                    )
+                return keys
+            else:
+                console.print("  [yellow]No recognized API keys found, entering manual mode...[/yellow]")
+
+    # Manual entry mode
+    console.print("\nPress Enter to skip any key you don't have.\n")
+
+    anthropic = Prompt.ask("Anthropic API key (required for Claude)", default="")
     perplexity = Prompt.ask("Perplexity API key (web search)", default="")
     nia = Prompt.ask("Nia API key (documentation search)", default="")
     braintrust = Prompt.ask("Braintrust API key (observability)", default="")
+    braintrust_tracing = False
+    if braintrust:
+        braintrust_tracing = Confirm.ask(
+            "Enable Braintrust tracing? (logs Claude Code sessions for analysis)",
+            default=True
+        )
     github = Prompt.ask("GitHub Personal Access Token (GitHub MCP)", default="")
     morph = Prompt.ask("Morph API key (fast file editing)", default="")
     firecrawl = Prompt.ask("Firecrawl API key (web scraping)", default="")
 
     return {
+        "anthropic": anthropic,
         "perplexity": perplexity,
         "nia": nia,
         "braintrust": braintrust,
+        "braintrust_tracing": braintrust_tracing,
         "github": github,
         "morph": morph,
         "firecrawl": firecrawl,
@@ -534,12 +645,16 @@ def generate_env_file(config: dict[str, Any], env_path: Path) -> None:
         has_keys = any(v for v in api_keys.values())
         if has_keys:
             lines.append("# API Keys")
+            if api_keys.get("anthropic"):
+                lines.append(f"ANTHROPIC_API_KEY={api_keys['anthropic']}")
             if api_keys.get("perplexity"):
                 lines.append(f"PERPLEXITY_API_KEY={api_keys['perplexity']}")
             if api_keys.get("nia"):
                 lines.append(f"NIA_API_KEY={api_keys['nia']}")
             if api_keys.get("braintrust"):
                 lines.append(f"BRAINTRUST_API_KEY={api_keys['braintrust']}")
+                if api_keys.get("braintrust_tracing"):
+                    lines.append("TRACE_TO_BRAINTRUST=true")
             if api_keys.get("github"):
                 lines.append(f"GITHUB_PERSONAL_ACCESS_TOKEN={api_keys['github']}")
             if api_keys.get("morph"):
@@ -919,6 +1034,21 @@ async def run_setup_wizard() -> None:
     claude_env_path.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy(env_path, claude_env_path)
     console.print(f"  [green]OK[/green] Copied .env to ~/.claude/.env")
+
+    # Enable MCP servers based on available env vars
+    from scripts.setup.claude_integration import enable_mcp_servers_from_env
+
+    mcp_config_path = Path.home() / ".claude" / "mcp_config.json"
+    if mcp_config_path.exists():
+        mcp_result = enable_mcp_servers_from_env(mcp_config_path, env_path)
+        if mcp_result["success"]:
+            if mcp_result["enabled_servers"]:
+                console.print(f"  [green]OK[/green] Enabled MCP servers: {', '.join(mcp_result['enabled_servers'])}")
+            if mcp_result["missing_vars"]:
+                for server, missing in mcp_result["missing_vars"].items():
+                    console.print(f"  [dim]Skipped {server} (missing: {', '.join(missing)})[/dim]")
+        else:
+            console.print(f"  [yellow]WARN[/yellow] Could not enable MCP servers: {mcp_result.get('error')}")
 
     # Install ccuv wrapper command
     console.print("  Installing ccuv wrapper command...")
