@@ -441,7 +441,7 @@ async def prompt_api_keys() -> dict[str, str]:
     """Prompt user for optional API keys.
 
     Returns:
-        dict with keys: perplexity, nia, braintrust
+        dict with keys: perplexity, nia, braintrust, github, morph, firecrawl
     """
     console.print("\n[bold]API Keys (optional)[/bold]")
     console.print("Press Enter to skip any key you don't have.\n")
@@ -449,11 +449,17 @@ async def prompt_api_keys() -> dict[str, str]:
     perplexity = Prompt.ask("Perplexity API key (web search)", default="")
     nia = Prompt.ask("Nia API key (documentation search)", default="")
     braintrust = Prompt.ask("Braintrust API key (observability)", default="")
+    github = Prompt.ask("GitHub Personal Access Token (GitHub MCP)", default="")
+    morph = Prompt.ask("Morph API key (fast file editing)", default="")
+    firecrawl = Prompt.ask("Firecrawl API key (web scraping)", default="")
 
     return {
         "perplexity": perplexity,
         "nia": nia,
         "braintrust": braintrust,
+        "github": github,
+        "morph": morph,
+        "firecrawl": firecrawl,
     }
 
 
@@ -534,6 +540,12 @@ def generate_env_file(config: dict[str, Any], env_path: Path) -> None:
                 lines.append(f"NIA_API_KEY={api_keys['nia']}")
             if api_keys.get("braintrust"):
                 lines.append(f"BRAINTRUST_API_KEY={api_keys['braintrust']}")
+            if api_keys.get("github"):
+                lines.append(f"GITHUB_PERSONAL_ACCESS_TOKEN={api_keys['github']}")
+            if api_keys.get("morph"):
+                lines.append(f"MORPH_API_KEY={api_keys['morph']}")
+            if api_keys.get("firecrawl"):
+                lines.append(f"FIRECRAWL_API_KEY={api_keys['firecrawl']}")
             lines.append("")
 
     # Write file
@@ -650,7 +662,7 @@ async def run_setup_wizard() -> None:
     if Confirm.ask("Configure API keys?", default=False):
         api_keys = await prompt_api_keys()
     else:
-        api_keys = {"perplexity": "", "nia": "", "braintrust": ""}
+        api_keys = {"perplexity": "", "nia": "", "braintrust": "", "github": "", "morph": "", "firecrawl": ""}
 
     # Step 5: Generate .env
     console.print("\n[bold]Step 5/13: Generating configuration...[/bold]")
@@ -896,18 +908,17 @@ async def run_setup_wizard() -> None:
         console.print("  [yellow]NOTE[/yellow] Add to your shell config:")
         console.print(f'       export CLAUDE_OPC_DIR="{opc_dir}"')
 
-    # Also write to ~/.claude/.env for hooks/scripts that read from there
+    # Add CLAUDE_OPC_DIR to opc/.env, then copy entire file to ~/.claude/.env
+    opc_env_content = env_path.read_text() if env_path.exists() else ""
+    if "CLAUDE_OPC_DIR=" not in opc_env_content:
+        with open(env_path, "a") as f:
+            f.write(f'\n# OPC directory\nCLAUDE_OPC_DIR="{opc_dir}"\n')
+
+    # Copy opc/.env to ~/.claude/.env (ensures hooks/scripts have all config)
     claude_env_path = Path.home() / ".claude" / ".env"
     claude_env_path.parent.mkdir(parents=True, exist_ok=True)
-    env_content = ""
-    if claude_env_path.exists():
-        env_content = claude_env_path.read_text()
-    if "CLAUDE_OPC_DIR=" not in env_content:
-        with open(claude_env_path, "a") as f:
-            f.write(f'CLAUDE_OPC_DIR="{opc_dir}"\n')
-        console.print(f"  [green]OK[/green] Added CLAUDE_OPC_DIR to ~/.claude/.env")
-    else:
-        console.print(f"  [dim]CLAUDE_OPC_DIR already in ~/.claude/.env[/dim]")
+    shutil.copy(env_path, claude_env_path)
+    console.print(f"  [green]OK[/green] Copied .env to ~/.claude/.env")
 
     # Install ccuv wrapper command
     console.print("  Installing ccuv wrapper command...")
