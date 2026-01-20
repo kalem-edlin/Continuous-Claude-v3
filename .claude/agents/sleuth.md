@@ -50,7 +50,7 @@ rp-cli -e 'structure src/'
 rp-cli -e 'search "functionName(" --max-results 20'
 
 # Fast pattern search
-ccuv python scripts/mcp/morph_search.py --query "function_name" --path "."
+ccuv python scripts/mcp_tools/morph_search.py --query "function_name" --path "."
 ```
 
 ### Git History

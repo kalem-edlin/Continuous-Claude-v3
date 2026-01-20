@@ -50,11 +50,11 @@ rp-cli -e 'structure src/ --include "*.ts"'
 ### Pattern Search (Morph - fastest)
 ```bash
 # Find text patterns fast
-ccuv python scripts/mcp/morph_search.py \
+ccuv python scripts/mcp_tools/morph_search.py \
     --query "function_name" --path "src/"
 
 # Find import patterns
-ccuv python scripts/mcp/morph_search.py \
+ccuv python scripts/mcp_tools/morph_search.py \
     --query "import.*from" --path "."
 ```
 

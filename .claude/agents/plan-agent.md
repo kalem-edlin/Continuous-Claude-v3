@@ -46,10 +46,10 @@ Use these for gathering information:
 
 ```bash
 # Best practices & documentation (Nia)
-ccuv python scripts/mcp/nia_docs.py --query "best practices for [topic]"
+ccuv python scripts/mcp_tools/nia_docs.py --query "best practices for [topic]"
 
 # Latest approaches (Perplexity)
-ccuv python scripts/mcp/perplexity_search.py --query "modern approach to [topic] 2024"
+ccuv python scripts/mcp_tools/perplexity_search.py --query "modern approach to [topic] 2024"
 
 # Codebase exploration (RepoPrompt) - understand existing patterns
 rp-cli -e 'workspace list'  # Check workspace
@@ -57,10 +57,10 @@ rp-cli -e 'structure src/'  # See architecture
 rp-cli -e 'search "pattern" --max-results 20'  # Find related code
 
 # Fast code search (Morph/WarpGrep)
-ccuv python scripts/mcp/morph_search.py --query "existing implementation" --path "."
+ccuv python scripts/mcp_tools/morph_search.py --query "existing implementation" --path "."
 
 # Fast code edits (Morph/Apply) - for implementation agents
-ccuv python scripts/mcp/morph_apply.py \
+ccuv python scripts/mcp_tools/morph_apply.py \
     --file "path/to/file.py" \
     --instruction "Description of change" \
     --code_edit "// ... existing code ...\nnew_code\n// ... existing code ..."

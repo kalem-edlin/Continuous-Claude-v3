@@ -100,7 +100,7 @@ rp-cli -e 'search "pattern" --max-results 20'
 rp-cli -e 'structure src/'
 
 # Fast text search
-ccuv python scripts/mcp/morph_search.py --query "function_name" --path "."
+ccuv python scripts/mcp_tools/morph_search.py --query "function_name" --path "."
 ```
 
 ## Step 4: Write Output

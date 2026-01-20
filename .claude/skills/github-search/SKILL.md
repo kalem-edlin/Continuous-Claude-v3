@@ -15,7 +15,7 @@ allowed-tools: [Bash, Read]
 ## Instructions
 
 ```bash
-ccuv python scripts/mcp/github_search.py \
+ccuv python scripts/mcp_tools/github_search.py \
     --type "code" \
     --query "your search query"
 ```
@@ -31,12 +31,12 @@ ccuv python scripts/mcp/github_search.py \
 
 ```bash
 # Search code
-ccuv python scripts/mcp/github_search.py \
+ccuv python scripts/mcp_tools/github_search.py \
     --type "code" \
     --query "authentication language:python"
 
 # Search issues
-ccuv python scripts/mcp/github_search.py \
+ccuv python scripts/mcp_tools/github_search.py \
     --type "issues" \
     --query "bug label:critical" \
     --owner "anthropics"

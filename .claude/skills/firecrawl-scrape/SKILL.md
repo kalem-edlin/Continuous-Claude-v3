@@ -15,7 +15,7 @@ allowed-tools: [Bash, Read]
 ## Instructions
 
 ```bash
-ccuv python scripts/mcp/firecrawl_scrape.py \
+ccuv python scripts/mcp_tools/firecrawl_scrape.py \
     --url "https://example.com" \
     --format "markdown"
 ```
@@ -30,11 +30,11 @@ ccuv python scripts/mcp/firecrawl_scrape.py \
 
 ```bash
 # Scrape a page
-ccuv python scripts/mcp/firecrawl_scrape.py \
+ccuv python scripts/mcp_tools/firecrawl_scrape.py \
     --url "https://docs.python.org/3/library/asyncio.html"
 
 # Search and scrape
-ccuv python scripts/mcp/firecrawl_scrape.py \
+ccuv python scripts/mcp_tools/firecrawl_scrape.py \
     --search "Python asyncio best practices 2024"
 ```
 

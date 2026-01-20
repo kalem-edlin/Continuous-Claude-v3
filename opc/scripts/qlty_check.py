@@ -28,7 +28,18 @@ USAGE:
 import argparse
 import asyncio
 import json
+import os
 import sys
+
+
+def resolve_caller_path(path: str) -> str:
+    """Resolve path relative to caller's CWD when invoked via ccuv."""
+    if os.path.isabs(path):
+        return path
+    caller_cwd = os.environ.get("CCUV_CALLER_CWD")
+    if caller_cwd:
+        return os.path.join(caller_cwd, path)
+    return path
 
 
 def parse_args():
@@ -81,6 +92,10 @@ async def main():
     args = parse_args()
     json_output = not args.text
 
+    # Resolve paths relative to caller's CWD when invoked via ccuv
+    cwd = resolve_caller_path(args.cwd) if args.cwd else None
+    paths = [resolve_caller_path(p) for p in args.paths] if args.paths else None
+
     if args.init:
         print("Initializing qlty...")
         result = await call_mcp_tool(
@@ -88,7 +103,7 @@ async def main():
             filter_none(
                 {
                     "yes": True,
-                    "cwd": args.cwd,
+                    "cwd": cwd,
                 }
             ),
         )
@@ -101,7 +116,7 @@ async def main():
             "qlty__qlty_plugins_list",
             filter_none(
                 {
-                    "cwd": args.cwd,
+                    "cwd": cwd,
                 }
             ),
         )
@@ -115,8 +130,8 @@ async def main():
             filter_none(
                 {
                     "all": args.all,
-                    "paths": args.paths or [],
-                    "cwd": args.cwd,
+                    "paths": paths or [],
+                    "cwd": cwd,
                 }
             ),
         )
@@ -130,10 +145,10 @@ async def main():
             filter_none(
                 {
                     "all": args.all,
-                    "paths": args.paths or [],
+                    "paths": paths or [],
                     "sort": args.sort,
                     "json_output": json_output,
-                    "cwd": args.cwd,
+                    "cwd": cwd,
                 }
             ),
         )
@@ -154,9 +169,9 @@ async def main():
             filter_none(
                 {
                     "all": args.all,
-                    "paths": args.paths or [],
+                    "paths": paths or [],
                     "json_output": json_output,
-                    "cwd": args.cwd,
+                    "cwd": cwd,
                 }
             ),
         )
@@ -182,9 +197,9 @@ async def main():
                 "all": args.all,
                 "fix": args.fix,
                 "level": args.level,
-                "paths": args.paths or [],
+                "paths": paths or [],
                 "json_output": json_output,
-                "cwd": args.cwd,
+                "cwd": cwd,
             }
         ),
     )

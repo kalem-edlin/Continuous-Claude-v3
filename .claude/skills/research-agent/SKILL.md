@@ -32,21 +32,21 @@ Use the MCP scripts via Bash:
 
 **For library documentation (Nia):**
 ```bash
-ccuv python scripts/mcp/nia_docs.py \
+ccuv python scripts/mcp_tools/nia_docs.py \
     --query "how to use React hooks for state management" \
     --library "react"
 ```
 
 **For best practices / general research (Perplexity):**
 ```bash
-ccuv python scripts/mcp/perplexity_search.py \
+ccuv python scripts/mcp_tools/perplexity_search.py \
     --query "best practices for implementing OAuth2 in Node.js 2024" \
     --mode "research"
 ```
 
 **For scraping specific documentation pages (Firecrawl):**
 ```bash
-ccuv python scripts/mcp/firecrawl_scrape.py \
+ccuv python scripts/mcp_tools/firecrawl_scrape.py \
     --url "https://docs.example.com/api/authentication"
 ```
 

@@ -25,7 +25,18 @@ Requires: morph server in mcp_config.json with MORPH_API_KEY
 import argparse
 import asyncio
 import json
+import os
 import sys
+
+
+def resolve_caller_path(path: str) -> str:
+    """Resolve path relative to caller's CWD when invoked via ccuv."""
+    if os.path.isabs(path):
+        return path
+    caller_cwd = os.environ.get("CCUV_CALLER_CWD")
+    if caller_cwd:
+        return os.path.join(caller_cwd, path)
+    return path
 
 
 def parse_args():
@@ -67,10 +78,11 @@ async def main():
         print(json.dumps(result, indent=2) if isinstance(result, dict) else result)
 
     elif args.search:
-        print(f"Searching: {args.search} in {args.path}")
+        search_path = resolve_caller_path(args.path)
+        print(f"Searching: {args.search} in {search_path}")
         result = await call_mcp_tool(
             "morph__warpgrep_codebase_search",
-            {"search_string": args.search, "repo_path": args.path},
+            {"search_string": args.search, "repo_path": search_path},
         )
         print("✓ Search complete")
         print(json.dumps(result, indent=2) if isinstance(result, dict) else result)

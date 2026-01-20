@@ -40,33 +40,33 @@ $CLAUDE_PROJECT_DIR = /path/to/project
 ### Web Search (Perplexity)
 ```bash
 # General research query
-ccuv python scripts/mcp/perplexity_search.py \
+ccuv python scripts/mcp_tools/perplexity_search.py \
     --query "How to implement rate limiting in Python FastAPI"
 
 # Technical documentation
-ccuv python scripts/mcp/perplexity_search.py \
+ccuv python scripts/mcp_tools/perplexity_search.py \
     --query "FastAPI rate limiting best practices 2024"
 ```
 
 ### Documentation Search (Nia)
 ```bash
 # Library documentation
-ccuv python scripts/mcp/nia_docs.py \
+ccuv python scripts/mcp_tools/nia_docs.py \
     --query "React useEffect cleanup"
 
 # API reference
-ccuv python scripts/mcp/nia_docs.py \
+ccuv python scripts/mcp_tools/nia_docs.py \
     --query "PostgreSQL JSONB indexing"
 ```
 
 ### Web Scraping (Firecrawl)
 ```bash
 # Scrape specific documentation page
-ccuv python scripts/mcp/firecrawl_scrape.py \
+ccuv python scripts/mcp_tools/firecrawl_scrape.py \
     --url "https://docs.example.com/api-reference"
 
 # Extract structured data
-ccuv python scripts/mcp/firecrawl_scrape.py \
+ccuv python scripts/mcp_tools/firecrawl_scrape.py \
     --url "https://github.com/owner/repo" \
     --format markdown
 ```
@@ -74,12 +74,12 @@ ccuv python scripts/mcp/firecrawl_scrape.py \
 ### GitHub Search
 ```bash
 # Find similar implementations
-ccuv python scripts/mcp/github_search.py \
+ccuv python scripts/mcp_tools/github_search.py \
     --query "rate limiter fastapi" \
     --type code
 
 # Check for issues/solutions
-ccuv python scripts/mcp/github_search.py \
+ccuv python scripts/mcp_tools/github_search.py \
     --query "error message here" \
     --type issues
 ```

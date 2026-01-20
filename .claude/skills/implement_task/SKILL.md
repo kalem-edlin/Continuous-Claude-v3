@@ -86,7 +86,7 @@ For implementing code changes, choose based on file size and context:
 **Using morph-apply (recommended for large files):**
 ```bash
 # Fast edit without reading file first
-ccuv python scripts/mcp/morph_apply.py \
+ccuv python scripts/mcp_tools/morph_apply.py \
     --file "src/auth.ts" \
     --instruction "I will add null check for user" \
     --code_edit "// ... existing code ...

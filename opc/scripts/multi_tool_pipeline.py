@@ -23,7 +23,18 @@ REQUIREMENTS:
 
 import argparse
 import asyncio
+import os
 import sys
+
+
+def resolve_caller_path(path: str) -> str:
+    """Resolve path relative to caller's CWD when invoked via ccuv."""
+    if os.path.isabs(path):
+        return path
+    caller_cwd = os.environ.get("CCUV_CALLER_CWD")
+    if caller_cwd:
+        return os.path.join(caller_cwd, path)
+    return path
 
 
 def parse_args():
@@ -42,24 +53,25 @@ async def main():
     from runtime.mcp_client import call_mcp_tool
 
     args = parse_args()
+    repo_path = resolve_caller_path(args.repo_path)
 
-    print(f"Analyzing repository: {args.repo_path}")
+    print(f"Analyzing repository: {repo_path}")
 
     try:
         # Step 1: Get repository status
         print("\n[1/3] Getting repository status...")
-        status = await call_mcp_tool("git__git_status", {"repo_path": args.repo_path})
+        status = await call_mcp_tool("git__git_status", {"repo_path": repo_path})
 
         # Step 2: Get recent commits
         print(f"[2/3] Fetching last {args.max_commits} commits...")
         commits = await call_mcp_tool(
-            "git__git_log", {"repo_path": args.repo_path, "max_count": args.max_commits}
+            "git__git_log", {"repo_path": repo_path, "max_count": args.max_commits}
         )
 
         # Step 3: Get current branch
         print("[3/3] Getting branch information...")
         branches = await call_mcp_tool(
-            "git__git_branch", {"repo_path": args.repo_path, "branch_type": "current"}
+            "git__git_branch", {"repo_path": repo_path, "branch_type": "current"}
         )
 
         # Process results
@@ -68,7 +80,7 @@ async def main():
             "commits": commits,
             "branches": branches,
             "summary": {
-                "repo_path": args.repo_path,
+                "repo_path": repo_path,
                 "commits_fetched": args.max_commits,
             },
         }

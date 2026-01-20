@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AST-Grep Find via MCP - AST-based code search and refactoring.
+"""AST-Grep Find via CLI - AST-based code search and refactoring.
 
 Use Cases:
 - Find code patterns that understand syntax (not just text)
@@ -8,20 +8,20 @@ Use Cases:
 
 Usage:
   # Search for a pattern
-  uv run python -m runtime.harness scripts/ast_grep_find.py \
+  ccuv python scripts/ast_grep_find.py \
     --pattern "console.log($$$)" --language javascript
 
   # Search in specific directory
-  uv run python -m runtime.harness scripts/ast_grep_find.py \
+  ccuv python scripts/ast_grep_find.py \
     --pattern "async def $FUNC($$$)" --language python --path "./src"
 
   # Refactor/replace pattern
-  uv run python -m runtime.harness scripts/ast_grep_find.py \
+  ccuv python scripts/ast_grep_find.py \
     --pattern "console.log($MSG)" --replace "logger.info($MSG)" \
     --language javascript
 
   # Dry run refactoring (preview changes)
-  uv run python -m runtime.harness scripts/ast_grep_find.py \
+  ccuv python scripts/ast_grep_find.py \
     --pattern "print($X)" --replace "logger.info($X)" \
     --language python --dry-run
 
@@ -32,18 +32,29 @@ Pattern syntax:
 
 Supported languages: javascript, typescript, python, go, rust, java, c, cpp, etc.
 
-Requires: ast-grep server in mcp_config.json
+Requires: ast-grep CLI (brew install ast-grep)
 """
 
 import argparse
-import asyncio
 import json
+import os
+import subprocess
 import sys
+
+
+def resolve_caller_path(path: str) -> str:
+    """Resolve path relative to caller's CWD when invoked via ccuv."""
+    if os.path.isabs(path):
+        return path
+    caller_cwd = os.environ.get("CCUV_CALLER_CWD")
+    if caller_cwd:
+        return os.path.join(caller_cwd, path)
+    return path
 
 
 def parse_args():
     """Parse CLI arguments."""
-    parser = argparse.ArgumentParser(description="AST code search via ast-grep MCP")
+    parser = argparse.ArgumentParser(description="AST code search via ast-grep CLI")
     parser.add_argument("--pattern", required=True, help="AST pattern to search")
     parser.add_argument(
         "--language", default="python", help="Language (javascript, typescript, python, go, etc.)"
@@ -54,61 +65,72 @@ def parse_args():
     parser.add_argument("--dry-run", action="store_true", help="Preview changes without applying")
     parser.add_argument("--context", type=int, default=2, help="Lines of context (default: 2)")
     parser.add_argument("--limit", type=int, default=50, help="Max results (default: 50)")
+    parser.add_argument("--json", action="store_true", help="Output as JSON")
 
     args_to_parse = [arg for arg in sys.argv[1:] if not arg.endswith(".py")]
     return parser.parse_args(args_to_parse)
 
 
-async def main():
-    from runtime.mcp_client import call_mcp_tool
-
+def main():
     args = parse_args()
+    search_path = resolve_caller_path(args.path)
 
-    params = {
-        "pattern": args.pattern,
-        "path": args.path,
-        "language": args.language,
-        "context": args.context,
-    }
-
-    if args.glob:
-        params["glob"] = args.glob
+    # Build ast-grep command
+    cmd = ["ast-grep", "run", "--pattern", args.pattern, "--lang", args.language]
 
     if args.replace:
-        params["replacement"] = args.replace
-        params["dry_run"] = args.dry_run
-        mode = "Refactoring (dry-run)" if args.dry_run else "Refactoring"
-        print(f"{mode}: {args.pattern} -> {args.replace}")
+        if args.dry_run:
+            # Preview mode - don't actually write
+            cmd.extend(["--rewrite", args.replace])
+            print(f"Refactoring (dry-run): {args.pattern} -> {args.replace}")
+        else:
+            cmd.extend(["--rewrite", args.replace, "--update-all"])
+            print(f"Refactoring: {args.pattern} -> {args.replace}")
     else:
         print(f"Searching: {args.pattern} (language: {args.language})")
 
-    result = await call_mcp_tool("ast-grep__ast_grep", params)
+    if args.json:
+        cmd.append("--json")
 
-    print("\n✓ Complete\n")
+    cmd.append(search_path)
 
-    if isinstance(result, str):
-        # ast-grep returns plain text output
-        if result.strip():
-            lines = result.strip().split("\n")
-            for i, line in enumerate(lines[: args.limit], 1):
-                print(f"{i}. {line}")
-        else:
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+        output = result.stdout.strip()
+
+        print("\n✓ Complete\n")
+
+        if not output:
             print("No matches found")
-    elif isinstance(result, dict):
-        # Pretty print matches if dict format
-        if "matches" in result:
-            for i, match in enumerate(result["matches"][: args.limit], 1):
-                file_path = match.get("file", match.get("path", "unknown"))
-                line_num = match.get("line", match.get("start_line", "?"))
-                text = match.get("text", match.get("matched", ""))
-                print(f"{i}. {file_path}:{line_num}")
-                if text:
-                    print(f"   {text[:200]}")
+            return
+
+        if args.json:
+            try:
+                data = json.loads(output)
+                for i, match in enumerate(data[:args.limit], 1):
+                    file_path = match.get("file", match.get("path", "unknown"))
+                    line_num = match.get("range", {}).get("start", {}).get("line", "?")
+                    text = match.get("text", match.get("matched", ""))
+                    print(f"{i}. {file_path}:{line_num}")
+                    if text:
+                        print(f"   {text[:200]}")
+            except json.JSONDecodeError:
+                print(output)
         else:
-            print(json.dumps(result, indent=2))
-    else:
-        print(result if result else "No matches found")
+            lines = output.split("\n")
+            for i, line in enumerate(lines[:args.limit * 5], 1):  # More lines for context
+                print(line)
+
+        if result.stderr:
+            print(f"\nWarnings: {result.stderr[:500]}", file=sys.stderr)
+
+    except subprocess.TimeoutExpired:
+        print("Error: Search timed out after 60 seconds", file=sys.stderr)
+        sys.exit(1)
+    except FileNotFoundError:
+        print("Error: ast-grep not found. Install with: brew install ast-grep", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
