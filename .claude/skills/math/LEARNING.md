@@ -44,12 +44,12 @@ cat thoughts/shared/handoffs/open-source-release/current.md
 
 ### Analyze Recent Session
 ```bash
-uv run python scripts/braintrust_analyze.py --recent
+ccuv python scripts/braintrust_analyze.py --recent
 ```
 
 ### Specific Session
 ```bash
-uv run python scripts/braintrust_analyze.py --session-id <id>
+ccuv python scripts/braintrust_analyze.py --session-id <id>
 ```
 
 ### What Braintrust Shows

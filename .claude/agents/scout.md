@@ -50,26 +50,26 @@ rp-cli -e 'structure src/ --include "*.ts"'
 ### Pattern Search (Morph - fastest)
 ```bash
 # Find text patterns fast
-uv run python -m runtime.harness scripts/morph_search.py \
+ccuv python scripts/mcp/morph_search.py \
     --query "function_name" --path "src/"
 
 # Find import patterns
-uv run python -m runtime.harness scripts/morph_search.py \
+ccuv python scripts/mcp/morph_search.py \
     --query "import.*from" --path "."
 ```
 
 ### Semantic Search (AST-grep)
 ```bash
 # Find function definitions
-uv run python -m runtime.harness scripts/ast_grep_find.py \
+ccuv python scripts/ast_grep_find.py \
     --pattern "function $NAME($_) { $$$BODY }"
 
 # Find class patterns
-uv run python -m runtime.harness scripts/ast_grep_find.py \
+ccuv python scripts/ast_grep_find.py \
     --pattern "class $NAME extends $BASE"
 
 # Find specific API usage
-uv run python -m runtime.harness scripts/ast_grep_find.py \
+ccuv python scripts/ast_grep_find.py \
     --pattern "useEffect($FN, [$DEPS])"
 ```
 

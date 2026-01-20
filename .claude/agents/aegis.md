@@ -95,7 +95,7 @@ rp-cli -e 'search "validate|sanitize|escape"'
 
 ```bash
 # Search for known CVEs in dependencies
-uv run python -m runtime.harness scripts/perplexity_ask.py \
+ccuv python scripts/mcp/perplexity_search.py \
     --query "CVE vulnerabilities in [package-name] version [version]"
 ```
 

@@ -60,17 +60,17 @@ Use this skill when working on:
 
 ### Query Rudin Content
 ```bash
-uv run python scripts/ragie_query.py --query "YOUR_TOPIC measure integration" --partition math-textbooks --top-k 5
+ccuv python scripts/ragie_query.py --query "YOUR_TOPIC measure integration" --partition math-textbooks --top-k 5
 ```
 
 ### SymPy for Symbolic Computation
 ```bash
-uv run python scripts/sympy_compute.py integrate "exp(-x**2)" --var x --bounds "0,oo"
+ccuv python scripts/sympy_compute.py integrate "exp(-x**2" --var x --bounds "0,oo"
 ```
 
 ### Z3 for Verification
 ```bash
-uv run python scripts/z3_solve.py prove "forall x, |f(x)| <= M implies bounded"
+ccuv python scripts/z3_solve.py prove "forall x, |f(x| <= M implies bounded"
 ```
 
 ## Key Theorems Reference

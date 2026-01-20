@@ -37,17 +37,17 @@ Use this skill when working on open-sets problems in topology.
 
 ### Z3_Preimage_Open
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "preimage_open"
+ccuv python scripts/z3_solve.py prove "preimage_open"
 ```
 
 ### Z3_Epsilon_Delta
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "ForAll(eps, Exists(delta, d(x,a) < delta implies d(f(x),f(a)) < eps))"
+ccuv python scripts/z3_solve.py prove "ForAll(eps, Exists(delta, d(x,a < delta implies d(f(x),f(a)) < eps))"
 ```
 
 ### Z3_Ball_Contained
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "ball_contained"
+ccuv python scripts/z3_solve.py prove "ball_contained"
 ```
 
 ## Key Techniques

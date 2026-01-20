@@ -34,17 +34,17 @@ Use this skill when working on eigenvalues problems in linear algebra.
 
 ### Sympy_Eigenvalues
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py eigenvalues "[[1,2],[3,4]]"
+ccuv python scripts/sympy_compute.py eigenvalues "[[1,2],[3,4]]"
 ```
 
 ### Sympy_Charpoly
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py charpoly "[[a,b],[c,d]]" --var lam
+ccuv python scripts/sympy_compute.py charpoly "[[a,b],[c,d]]" --var lam
 ```
 
 ### Z3_Verify
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py sat "det(A - lambda*I) == 0"
+ccuv python scripts/z3_solve.py sat "det(A - lambda*I == 0"
 ```
 
 ## Cognitive Tools Reference

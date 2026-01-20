@@ -335,6 +335,40 @@ def build_typescript_hooks(hooks_dir: Path) -> tuple[bool, str]:
         return False, f"Failed to run npm: {e}"
 
 
+def install_ccuv_wrapper() -> tuple[bool, str]:
+    """Install ccuv command to ~/.local/bin/.
+
+    The ccuv wrapper runs uv commands in the context of the CC-v3 opc project,
+    eliminating the need for `cd $CLAUDE_OPC_DIR && uv run ...` patterns.
+
+    Returns:
+        Tuple of (success, message)
+    """
+    bin_dir = Path.home() / ".local" / "bin"
+    bin_dir.mkdir(parents=True, exist_ok=True)
+
+    ccuv_path = bin_dir / "ccuv"
+    ccuv_script = '''#!/usr/bin/env bash
+# ccuv - Continuous Claude uv wrapper
+OPC_DIR="${CLAUDE_OPC_DIR:-}"
+[[ -z "$OPC_DIR" && -f "$HOME/.claude/.env" ]] && \\
+    OPC_DIR=$(grep "^CLAUDE_OPC_DIR=" "$HOME/.claude/.env" | cut -d= -f2 | tr -d '"')
+[[ -z "$OPC_DIR" || ! -d "$OPC_DIR" ]] && { echo "Error: CLAUDE_OPC_DIR not set" >&2; exit 1; }
+cd "$OPC_DIR" || exit 1
+export PYTHONPATH="$OPC_DIR:${PYTHONPATH:-}"
+[[ -f "$OPC_DIR/.env" ]] && set -a && source "$OPC_DIR/.env" && set +a
+exec uv run "$@"
+'''
+    ccuv_path.write_text(ccuv_script)
+    ccuv_path.chmod(0o755)
+
+    # Verify on PATH
+    if shutil.which("ccuv"):
+        return True, "ccuv installed to ~/.local/bin/"
+    else:
+        return False, "ccuv installed but ~/.local/bin not on PATH"
+
+
 async def check_prerequisites() -> dict[str, Any]:
     """Check if required tools are installed.
 
@@ -862,6 +896,28 @@ async def run_setup_wizard() -> None:
         console.print("  [yellow]NOTE[/yellow] Add to your shell config:")
         console.print(f'       export CLAUDE_OPC_DIR="{opc_dir}"')
 
+    # Also write to ~/.claude/.env for hooks/scripts that read from there
+    claude_env_path = Path.home() / ".claude" / ".env"
+    claude_env_path.parent.mkdir(parents=True, exist_ok=True)
+    env_content = ""
+    if claude_env_path.exists():
+        env_content = claude_env_path.read_text()
+    if "CLAUDE_OPC_DIR=" not in env_content:
+        with open(claude_env_path, "a") as f:
+            f.write(f'CLAUDE_OPC_DIR="{opc_dir}"\n')
+        console.print(f"  [green]OK[/green] Added CLAUDE_OPC_DIR to ~/.claude/.env")
+    else:
+        console.print(f"  [dim]CLAUDE_OPC_DIR already in ~/.claude/.env[/dim]")
+
+    # Install ccuv wrapper command
+    console.print("  Installing ccuv wrapper command...")
+    ccuv_success, ccuv_msg = install_ccuv_wrapper()
+    if ccuv_success:
+        console.print(f"  [green]OK[/green] {ccuv_msg}")
+    else:
+        console.print(f"  [yellow]WARN[/yellow] {ccuv_msg}")
+        console.print('         Add to your shell: export PATH="$HOME/.local/bin:$PATH"')
+
     # Step 8: Math Features (Optional)
     console.print("\n[bold]Step 9/13: Math Features (Optional)[/bold]")
     console.print("  Math features include:")
@@ -1033,17 +1089,56 @@ async def run_setup_wizard() -> None:
                         if Confirm.ask("\n  Pre-download embedding model now?", default=False):
                             console.print(f"  Downloading {model} embedding model...")
                             try:
-                                # Just load the model to trigger download (no indexing)
-                                download_result = subprocess.run(
-                                    [sys.executable, "-c", f"from tldr.semantic import get_model; get_model('{model}')"],
-                                    capture_output=True,
-                                    text=True,
-                                    timeout=timeout,
-                                    env={**os.environ, "TLDR_AUTO_DOWNLOAD": "1"},
-                                )
-                                if download_result.returncode == 0:
-                                    console.print("  [green]OK[/green] Embedding model downloaded")
+                                # Find llm-tldr's Python (has tldr.semantic module)
+                                # llm-tldr is installed via uv tool at:
+                                # ~/.local/share/uv/tools/llm-tldr/bin/python
+                                llm_tldr_python = None
+                                llm_tldr_cmd = None
+
+                                # Check standard uv tools location first
+                                uv_tools_python = Path.home() / ".local/share/uv/tools/llm-tldr/bin/python"
+                                uv_tools_tldr = Path.home() / ".local/share/uv/tools/llm-tldr/bin/tldr"
+                                if uv_tools_python.exists():
+                                    llm_tldr_python = uv_tools_python
+                                    llm_tldr_cmd = uv_tools_tldr if uv_tools_tldr.exists() else None
+
+                                # Fallback: check if tldr on PATH resolves to llm-tldr
+                                if not llm_tldr_python:
+                                    tldr_path = shutil.which("tldr")
+                                    if tldr_path:
+                                        real_path = Path(tldr_path).resolve()
+                                        if "uv/tools/llm-tldr" in str(real_path):
+                                            llm_tldr_python = real_path.parent / "python"
+                                            llm_tldr_cmd = real_path
+                                            if not llm_tldr_python.exists():
+                                                llm_tldr_python = None
+
+                                if llm_tldr_python:
+                                    # Use llm-tldr's Python which has the semantic module
+                                    download_result = subprocess.run(
+                                        [str(llm_tldr_python), "-c", f"from tldr.semantic import get_model; get_model('{model}')"],
+                                        capture_output=True,
+                                        text=True,
+                                        timeout=timeout,
+                                        env={**os.environ, "TLDR_AUTO_DOWNLOAD": "1"},
+                                    )
+                                elif llm_tldr_cmd:
+                                    # Use llm-tldr CLI to trigger model download via temp index
+                                    import tempfile
+                                    with tempfile.TemporaryDirectory() as tmpdir:
+                                        download_result = subprocess.run(
+                                            [str(llm_tldr_cmd), "semantic", "index", tmpdir, "--model", model],
+                                            capture_output=True,
+                                            text=True,
+                                            timeout=timeout,
+                                        )
                                 else:
+                                    console.print("  [yellow]WARN[/yellow] llm-tldr not found, skipping model download")
+                                    console.print("  [dim]Model downloads on first use of: tldr semantic index .[/dim]")
+                                    download_result = None
+                                if download_result is not None and download_result.returncode == 0:
+                                    console.print("  [green]OK[/green] Embedding model downloaded")
+                                elif download_result is not None:
                                     console.print("  [yellow]WARN[/yellow] Download had issues")
                                     if download_result.stderr:
                                         console.print(f"       {download_result.stderr[:200]}")

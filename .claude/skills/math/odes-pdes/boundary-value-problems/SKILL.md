@@ -51,12 +51,12 @@ uv run python -c "from scipy.integrate import solve_bvp; import numpy as np; ode
 
 ### Sympy_Linsolve
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py linsolve "tridiagonal_matrix" "boundary_vector"
+ccuv python scripts/sympy_compute.py linsolve "tridiagonal_matrix" "boundary_vector"
 ```
 
 ### Z3_Sturm_Liouville
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "eigenvalue_real"
+ccuv python scripts/z3_solve.py prove "eigenvalue_real"
 ```
 
 ## Key Techniques

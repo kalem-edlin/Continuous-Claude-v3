@@ -1,11 +1,39 @@
 // src/memory-awareness.ts
-import { readFileSync } from "fs";
+import { readFileSync as readFileSync2 } from "fs";
 import { spawnSync } from "child_process";
 
 // src/shared/opc-path.ts
-import { existsSync } from "fs";
+import { existsSync, readFileSync } from "fs";
 import { join } from "path";
+var globalEnvLoaded = false;
+function loadGlobalEnv() {
+  if (globalEnvLoaded) return;
+  globalEnvLoaded = true;
+  const homeDir = process.env.HOME || process.env.USERPROFILE || "";
+  if (!homeDir) return;
+  const envPath = join(homeDir, ".claude", ".env");
+  if (!existsSync(envPath)) return;
+  try {
+    const content = readFileSync(envPath, "utf-8");
+    for (const line of content.split("\n")) {
+      const trimmed = line.trim();
+      if (!trimmed || trimmed.startsWith("#")) continue;
+      const eqIndex = trimmed.indexOf("=");
+      if (eqIndex === -1) continue;
+      const key = trimmed.substring(0, eqIndex).trim();
+      let value = trimmed.substring(eqIndex + 1).trim();
+      if (value.startsWith('"') && value.endsWith('"') || value.startsWith("'") && value.endsWith("'")) {
+        value = value.slice(1, -1);
+      }
+      if (!process.env[key]) {
+        process.env[key] = value;
+      }
+    }
+  } catch {
+  }
+}
 function getOpcDir() {
+  loadGlobalEnv();
   const envOpcDir = process.env.CLAUDE_OPC_DIR;
   if (envOpcDir && existsSync(envOpcDir)) {
     return envOpcDir;
@@ -28,7 +56,7 @@ function getOpcDir() {
 
 // src/memory-awareness.ts
 function readStdin() {
-  return readFileSync(0, "utf-8");
+  return readFileSync2(0, "utf-8");
 }
 function extractIntent(prompt) {
   const metaPhrases = [

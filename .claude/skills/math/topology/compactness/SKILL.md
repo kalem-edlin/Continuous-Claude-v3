@@ -38,17 +38,17 @@ Use this skill when working on compactness problems in topology.
 
 ### Z3_Bounded_Closed
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "bounded_and_closed"
+ccuv python scripts/z3_solve.py prove "bounded_and_closed"
 ```
 
 ### Sympy_Limit
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "a_n" --var n --at oo
+ccuv python scripts/sympy_compute.py limit "a_n" --var n --at oo
 ```
 
 ### Sympy_Maximum
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py maximum "f(x)" --var x --domain "[a,b]"
+ccuv python scripts/sympy_compute.py maximum "f(x" --var x --domain "[a,b]"
 ```
 
 ## Key Techniques

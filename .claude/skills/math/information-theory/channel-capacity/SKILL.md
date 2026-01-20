@@ -52,12 +52,12 @@ uv run python -c "from scipy.stats import entropy; p = [0.5, 0.5]; q = [0.6, 0.4
 
 ### Sympy_Bsc_Capacity
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "1 + p*log(p, 2) + (1-p)*log(1-p, 2)"
+ccuv python scripts/sympy_compute.py simplify "1 + p*log(p, 2 + (1-p)*log(1-p, 2)"
 ```
 
 ### Z3_Capacity_Bound
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "I(X;Y) <= H(X)"
+ccuv python scripts/z3_solve.py prove "I(X;Y <= H(X)"
 ```
 
 ## Key Techniques

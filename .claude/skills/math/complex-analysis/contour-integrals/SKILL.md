@@ -42,17 +42,17 @@ Use this skill when working on contour-integrals problems in complex analysis.
 
 ### Sympy_Residue
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py residue "1/(z**2 + 1)" --var z --at I
+ccuv python scripts/sympy_compute.py residue "1/(z**2 + 1" --var z --at I
 ```
 
 ### Sympy_Poles
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py solve "z**2 + 1" --var z
+ccuv python scripts/sympy_compute.py solve "z**2 + 1" --var z
 ```
 
 ### Sympy_Integrate
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py integrate "1/(x**2 + 1)" --var x --from "-oo" --to "oo"
+ccuv python scripts/sympy_compute.py integrate "1/(x**2 + 1" --var x --from "-oo" --to "oo"
 ```
 
 ## Key Techniques

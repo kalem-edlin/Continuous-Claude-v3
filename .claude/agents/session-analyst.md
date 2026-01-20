@@ -22,7 +22,7 @@ Run the appropriate command based on user request:
 
 ```bash
 cd $CLAUDE_PROJECT_DIR
-uv run python -m runtime.harness scripts/braintrust_analyze.py --last-session
+ccuv python scripts/braintrust_analyze.py --last-session
 ```
 
 ## Step 3: Write Report

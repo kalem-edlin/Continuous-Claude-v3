@@ -41,22 +41,22 @@ Use this skill when working on integration-theory problems in measure theory.
 
 ### Sympy_Simple_Integral
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py integrate "sum(a_i * chi_E_i)" --var mu
+ccuv python scripts/sympy_compute.py integrate "sum(a_i * chi_E_i" --var mu
 ```
 
 ### Z3_Mct
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "f_n_increasing implies lim_integral_equals_integral_lim"
+ccuv python scripts/z3_solve.py prove "f_n_increasing implies lim_integral_equals_integral_lim"
 ```
 
 ### Z3_Dct
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "abs(f_n) <= g and g_integrable implies limit_exchange"
+ccuv python scripts/z3_solve.py prove "abs(f_n <= g and g_integrable implies limit_exchange"
 ```
 
 ### Sympy_Fatou
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "liminf(integral_f_n)" --comparison "integral_liminf_f_n"
+ccuv python scripts/sympy_compute.py limit "liminf(integral_f_n" --comparison "integral_liminf_f_n"
 ```
 
 ## Key Techniques

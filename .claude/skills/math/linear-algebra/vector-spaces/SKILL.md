@@ -39,17 +39,17 @@ Use this skill when working on vector-spaces problems in linear algebra.
 
 ### Sympy_Nullspace
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py nullspace "[[1,2,3],[4,5,6]]"
+ccuv python scripts/sympy_compute.py nullspace "[[1,2,3],[4,5,6]]"
 ```
 
 ### Sympy_Rref
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py rref "[[1,2,3],[4,5,6]]"
+ccuv python scripts/sympy_compute.py rref "[[1,2,3],[4,5,6]]"
 ```
 
 ### Z3_Prove
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "subspace_closed"
+ccuv python scripts/z3_solve.py prove "subspace_closed"
 ```
 
 ## Cognitive Tools Reference

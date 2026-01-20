@@ -54,7 +54,7 @@ uv run python -c "from scipy.interpolate import make_interp_spline; import numpy
 
 ### Sympy_Lagrange
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py interpolate "[(0,0),(1,1),(2,4)]" --var x
+ccuv python scripts/sympy_compute.py interpolate "[(0,0,(1,1),(2,4)]" --var x
 ```
 
 ## Key Techniques

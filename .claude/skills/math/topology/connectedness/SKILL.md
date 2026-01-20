@@ -40,17 +40,17 @@ Use this skill when working on connectedness problems in topology.
 
 ### Z3_No_Separation
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "no_separation"
+ccuv python scripts/z3_solve.py prove "no_separation"
 ```
 
 ### Sympy_Path
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py simplify "(1-t)*x + t*y"
+ccuv python scripts/sympy_compute.py simplify "(1-t*x + t*y"
 ```
 
 ### Z3_Ivt
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "intermediate_value"
+ccuv python scripts/z3_solve.py prove "intermediate_value"
 ```
 
 ## Key Techniques

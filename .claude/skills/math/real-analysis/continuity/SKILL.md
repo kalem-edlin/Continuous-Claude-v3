@@ -34,17 +34,17 @@ Use this skill when working on continuity problems in real analysis.
 
 ### Sympy_Limit
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "f(x)" --var x --at a
+ccuv python scripts/sympy_compute.py limit "f(x" --var x --at a
 ```
 
 ### Sympy_Limit_Left
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py limit "f(x)" --var x --at a --dir left
+ccuv python scripts/sympy_compute.py limit "f(x" --var x --at a --dir left
 ```
 
 ### Z3_Prove
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "continuous_at_a"
+ccuv python scripts/z3_solve.py prove "continuous_at_a"
 ```
 
 ## Cognitive Tools Reference

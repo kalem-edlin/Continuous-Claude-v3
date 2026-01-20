@@ -14,18 +14,18 @@ You are a specialized session analyst. Your job is to analyze past sessions, ext
 ### 1. Session Analysis (Braintrust)
 ```bash
 # If Braintrust available
-uv run python scripts/braintrust_query.py --session-id <id> --extract learnings
+ccuv python scripts/braintrust_query.py --session-id <id> --extract learnings
 ```
 
 ### 2. Session Analysis (JSONL Fallback)
 ```bash
 # If no Braintrust, parse JSONL directly
-uv run python scripts/parse_session_jsonl.py --path ~/.claude/sessions/<id>.jsonl
+ccuv python scripts/parse_session_jsonl.py --path ~/.claude/sessions/<id>.jsonl
 ```
 
 ### 3. Precedent Lookup (Artifact Index)
 ```bash
-uv run python scripts/artifact_query.py "<query>" --json
+ccuv python scripts/core/artifact_query.py "<query>" --json
 ```
 
 ## Erotetic Check

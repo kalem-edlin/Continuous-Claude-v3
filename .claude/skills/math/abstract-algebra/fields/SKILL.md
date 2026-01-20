@@ -38,17 +38,17 @@ Use this skill when working on fields problems in abstract algebra.
 
 ### Z3_Field_Axioms
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "field_axioms"
+ccuv python scripts/z3_solve.py prove "field_axioms"
 ```
 
 ### Sympy_Minpoly
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py minpoly "sqrt(2)" --var x
+ccuv python scripts/sympy_compute.py minpoly "sqrt(2" --var x
 ```
 
 ### Sympy_Solve
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py solve "x**2 - 2" --var x
+ccuv python scripts/sympy_compute.py solve "x**2 - 2" --var x
 ```
 
 ## Key Techniques

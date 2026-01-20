@@ -54,7 +54,7 @@ uv run python -c "from scipy.integrate import dblquad; result, err = dblquad(lam
 
 ### Sympy_Integrate
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py integrate "sin(x)" --var x --from 0 --to "pi"
+ccuv python scripts/sympy_compute.py integrate "sin(x" --var x --from 0 --to "pi"
 ```
 
 ## Key Techniques

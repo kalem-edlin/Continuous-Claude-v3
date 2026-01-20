@@ -48,12 +48,12 @@ uv run python -c "from scipy.optimize import minimize; cons = dict(type='eq', fu
 
 ### Sympy_Lagrangian
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py solve "[2*x - lam, 2*y - lam, x + y - 1]" --vars "[x, y, lam]"
+ccuv python scripts/sympy_compute.py solve "[2*x - lam, 2*y - lam, x + y - 1]" --vars "[x, y, lam]"
 ```
 
 ### Z3_Kkt_Satisfied
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "complementary_slackness"
+ccuv python scripts/z3_solve.py prove "complementary_slackness"
 ```
 
 ## Key Techniques

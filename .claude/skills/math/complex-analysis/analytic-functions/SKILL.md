@@ -39,22 +39,22 @@ Use this skill when working on analytic-functions problems in complex analysis.
 
 ### Sympy_Diff_U
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py diff "u(x,y)" --var x
+ccuv python scripts/sympy_compute.py diff "u(x,y" --var x
 ```
 
 ### Sympy_Diff_V
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py diff "v(x,y)" --var y
+ccuv python scripts/sympy_compute.py diff "v(x,y" --var y
 ```
 
 ### Sympy_Series
 ```bash
-uv run python -m runtime.harness scripts/sympy_compute.py series "exp(z)" --var z --at 0
+ccuv python scripts/sympy_compute.py series "exp(z" --var z --at 0
 ```
 
 ### Z3_Cauchy_Riemann
 ```bash
-uv run python -m runtime.harness scripts/z3_solve.py prove "diff(u,x) == diff(v,y)"
+ccuv python scripts/z3_solve.py prove "diff(u,x == diff(v,y)"
 ```
 
 ## Key Techniques
