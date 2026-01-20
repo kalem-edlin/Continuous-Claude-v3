@@ -178,19 +178,21 @@ async def _load_config_from_path(config_path: str) -> McpConfig:
 
 
 def _find_project_config() -> Path | None:
-    """Find project config file (.mcp.json or mcp_config.json).
+    """Find project config file (.mcp.json, mcp_config.json, or .claude/mcp_config.json).
 
     Returns:
         Path to project config if found, None otherwise
     """
     project_root = find_project_root(Path.cwd())
-    mcp_json = project_root / ".mcp.json"
-    mcp_config_json = project_root / "mcp_config.json"
-
-    if mcp_json.exists():
-        return mcp_json
-    elif mcp_config_json.exists():
-        return mcp_config_json
+    # Check in order of precedence
+    candidates = [
+        project_root / ".mcp.json",
+        project_root / "mcp_config.json",
+        project_root / ".claude" / "mcp_config.json",
+    ]
+    for config_path in candidates:
+        if config_path.exists():
+            return config_path
     return None
 
 
@@ -373,12 +375,15 @@ class McpClientManager:
                 except Exception as e:
                     logger.warning(f"Failed to load global config {global_config}: {e}")
 
-            # Load project config if exists (prefer .mcp.json over mcp_config.json)
+            # Load project config if exists (order: .mcp.json > mcp_config.json > .claude/mcp_config.json)
+            claude_mcp_config = project_root / ".claude" / "mcp_config.json"
             project_config_file = None
             if mcp_json.exists():
                 project_config_file = mcp_json
             elif mcp_config_json.exists():
                 project_config_file = mcp_config_json
+            elif claude_mcp_config.exists():
+                project_config_file = claude_mcp_config
 
             if project_config_file:
                 try:
@@ -823,7 +828,7 @@ async def call_mcp_tool(tool_identifier: str, params: dict[str, Any], max_retrie
     """Convenience function for calling MCP tools using the singleton manager.
 
     This is a high-level API that automatically uses the singleton manager instance.
-    On failure, automatically retries once before raising an error.
+    Auto-initializes if needed. On failure, automatically retries once.
 
     Args:
         tool_identifier: Tool identifier in format "serverName__toolName"
@@ -834,10 +839,13 @@ async def call_mcp_tool(tool_identifier: str, params: dict[str, Any], max_retrie
         The tool execution result
 
     Raises:
-        ConfigurationError: If manager not initialized
+        ConfigurationError: If config loading fails
         ToolNotFoundError: If tool doesn't exist
         ToolExecutionError: If tool execution fails after all retries
         ServerConnectionError: If unable to connect to server
     """
     manager = get_mcp_client_manager()
+    # Auto-initialize if needed (lazy init pattern)
+    if manager._state == ConnectionState.UNINITIALIZED:
+        await manager.initialize()
     return await manager.call_tool(tool_identifier, params, max_retries=max_retries)

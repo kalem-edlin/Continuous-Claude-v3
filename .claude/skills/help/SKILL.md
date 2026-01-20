@@ -164,8 +164,8 @@ Requires: LM Studio running Godel-Prover model locally.
 Store and recall learnings across sessions.
 
 ```bash
-# Recall past learnings
-(cd opc && ccuv python scripts/core/recall_learnings.py --query "hook patterns"
+# Recall past learnings (ccuv auto-changes to OPC_DIR)
+ccuv python scripts/core/recall_learnings.py --query "hook patterns"
 
 # Store new learning (via /remember skill)
 /remember "Hook X works by..."

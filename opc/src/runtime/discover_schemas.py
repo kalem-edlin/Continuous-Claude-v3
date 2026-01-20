@@ -22,7 +22,7 @@ from typing import Any
 import aiofiles
 
 from .exceptions import ToolExecutionError
-from .mcp_client import McpClientManager
+from .mcp_client import McpClientManager, get_mcp_client_manager
 from .schema_inference import (
     infer_pydantic_model_from_response,
 )
@@ -209,8 +209,8 @@ async def discover_schemas(config_path: Path | None = None) -> None:
         logger.error(f"Failed to load discovery config: {e}")
         return
 
-    # Initialize MCP client manager
-    manager = McpClientManager()
+    # Get MCP client manager singleton (auto-initializes via call_mcp_tool)
+    manager = get_mcp_client_manager()
     try:
         await manager.initialize()
     except Exception as e:

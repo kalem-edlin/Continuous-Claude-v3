@@ -590,7 +590,7 @@ async def generate_discovery_config_file(
     from pathlib import Path
 
     from .config import McpConfig
-    from .mcp_client import McpClientManager
+    from .mcp_client import get_mcp_client_manager
 
     # Determine config path with fallback
     if mcp_config_path:
@@ -625,8 +625,8 @@ async def generate_discovery_config_file(
         logger.error(f"Failed to parse MCP config: {e}")
         return
 
-    # Initialize MCP client manager
-    manager = McpClientManager()
+    # Get MCP client manager singleton (auto-initializes via call_mcp_tool)
+    manager = get_mcp_client_manager()
     try:
         await manager.initialize()
     except Exception as e:
